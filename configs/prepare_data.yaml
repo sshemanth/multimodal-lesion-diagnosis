@@ -1,0 +1,18 @@
+prepare:
+  download_from_s3: true
+  extract_archives: true
+  upload_manifests_to_s3: true
+  create_folds: true
+  folds: 5
+  random_seed: 42
+
+outputs:
+  image_manifest: image_manifest.csv
+  lesion_manifest: lesion_manifest.csv
+  train_manifest: train_manifest.csv
+  test_manifest: test_manifest.csv
+  data_summary: data_summary.json
+
+wandb:
+  run_name: 01_prepare_data
+  artifact_name: milk10k-manifests
