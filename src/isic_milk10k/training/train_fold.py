@@ -169,6 +169,7 @@ def main():
     parser.add_argument("--train-config", default="configs/train_debug.yaml")
     parser.add_argument("--manifest", default="data/manifests/train_features_manifest.csv")
     parser.add_argument("--schema", default="data/manifests/metadata_schema.json")
+    parser.add_argument("--data-root", default=None)
     parser.add_argument("--fold", type=int, default=0)
     parser.add_argument("--max-train-samples", type=int, default=None)
     parser.add_argument("--max-val-samples", type=int, default=None)
@@ -215,6 +216,7 @@ def main():
         image_size=image_size,
         transforms=get_train_transforms(image_size),
         require_targets=True,
+        data_root=args.data_root,
     )
 
     val_dataset = Milk10kDataset(
@@ -223,6 +225,7 @@ def main():
         image_size=image_size,
         transforms=get_valid_transforms(image_size),
         require_targets=True,
+        data_root=args.data_root,
     )
 
     train_loader = DataLoader(

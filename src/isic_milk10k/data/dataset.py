@@ -51,10 +51,25 @@ def encode_metadata_row(row, schema):
     return np.asarray(values, dtype=np.float32)
 
 
-def load_rgb(path):
-    path = Path(path)
-    if not path.exists():
-        raise FileNotFoundError(f"Image not found: {path}")
+def resolve_image_path(path_value, data_root=None):
+    path = Path(str(path_value))
+
+    if path.is_absolute() and path.exists():
+        return path
+
+    if data_root is not None:
+        candidate = Path(data_root) / path
+        if candidate.exists():
+            return candidate
+
+    if path.exists():
+        return path
+
+    raise FileNotFoundError(f"Image not found: {path_value} | data_root={data_root}")
+
+
+def load_rgb(path_value, data_root=None):
+    path = resolve_image_path(path_value, data_root=data_root)
     return np.asarray(Image.open(path).convert("RGB"))
 
 
@@ -66,6 +81,7 @@ class Milk10kDataset(Dataset):
         image_size=384,
         transforms=None,
         require_targets=True,
+        data_root=None,
     ):
         self.manifest_path = manifest_path
         self.df = pd.read_csv(manifest_path)
@@ -75,6 +91,7 @@ class Milk10kDataset(Dataset):
         self.require_targets = require_targets
         self.class_names = CLASS_NAMES
         self.metadata_dim = int(self.schema["metadata_dim"])
+        self.data_root = data_root
 
     def __len__(self):
         return len(self.df)
@@ -89,8 +106,8 @@ class Milk10kDataset(Dataset):
     def __getitem__(self, idx):
         row = self.df.iloc[idx]
 
-        clinical = load_rgb(row["clinical_image_path"])
-        dermoscopy = load_rgb(row["dermoscopy_image_path"])
+        clinical = load_rgb(row["clinical_image_path"], data_root=self.data_root)
+        dermoscopy = load_rgb(row["dermoscopy_image_path"], data_root=self.data_root)
 
         clinical = self._transform_image(clinical)
         dermoscopy = self._transform_image(dermoscopy)

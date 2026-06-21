@@ -1,0 +1,55 @@
+experiment:
+  name: gpu_fold0_effb0_dual_image_metadata
+  project: isic-milk10k-aws
+  tags:
+    - gpu
+    - fold0
+    - dual-image
+    - metadata
+    - efficientnet-b0
+
+data:
+  image_size: 384
+  num_classes: 11
+  class_names:
+    - AKIEC
+    - BCC
+    - BEN_OTH
+    - BKL
+    - DF
+    - INF
+    - MAL_OTH
+    - MEL
+    - NV
+    - SCCKA
+    - VASC
+
+model:
+  backbone: tf_efficientnet_b0
+  pretrained: true
+  metadata_hidden_dim: 128
+  dropout: 0.3
+
+training:
+  epochs: 10
+  batch_size: 16
+  num_workers: 4
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  loss: bce_with_logits
+  use_pos_weight: true
+  max_pos_weight: 20.0
+  mixed_precision: true
+
+validation:
+  threshold: 0.5
+
+checkpointing:
+  output_dir: /opt/ml/model/checkpoints
+  save_best: true
+  save_last: true
+
+wandb:
+  log_model: true
+  log_artifacts: true
+  watch_model: false
