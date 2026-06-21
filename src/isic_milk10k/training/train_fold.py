@@ -96,6 +96,12 @@ def train_one_epoch(model, loader, criterion, optimizer, scaler, device, amp_ena
         losses.append(loss_value)
         progress.set_postfix(loss=loss_value)
 
+    if len(losses) == 0:
+        raise RuntimeError(
+            "No training batches were produced. "
+            "Use more train samples, reduce batch_size, or check DataLoader drop_last."
+        )
+
     return float(np.mean(losses))
 
 
@@ -228,13 +234,18 @@ def main():
         data_root=args.data_root,
     )
 
+    # Avoid zero-batch training when doing tiny smoke tests.
+    # Keep drop_last only when the final batch would contain exactly 1 sample,
+    # because BatchNorm layers can fail on batch size 1 during training.
+    train_drop_last = len(train_dataset) > batch_size and (len(train_dataset) % batch_size == 1)
+
     train_loader = DataLoader(
         train_dataset,
         batch_size=batch_size,
         shuffle=True,
         num_workers=num_workers,
         pin_memory=device.type == "cuda",
-        drop_last=True,
+        drop_last=train_drop_last,
     )
 
     val_loader = DataLoader(
@@ -313,6 +324,8 @@ def main():
     print("Fold:", args.fold)
     print("Train rows:", len(train_dataset))
     print("Val rows:", len(val_dataset))
+    print("Train batches:", len(train_loader))
+    print("Val batches:", len(val_loader))
     print("Backbone:", train_cfg["model"]["backbone"])
     print("Pretrained:", pretrained)
     print("Metadata dim:", train_dataset.metadata_dim)
