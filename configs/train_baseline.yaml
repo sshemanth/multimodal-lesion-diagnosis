@@ -1,0 +1,50 @@
+experiment:
+  name: baseline_dual_image_metadata
+  project: isic-milk10k-aws
+  tags:
+    - baseline
+    - dual-image
+    - metadata
+    - milk10k
+
+data:
+  image_size: 384
+  num_classes: 11
+  class_names:
+    - AKIEC
+    - BCC
+    - BEN_OTH
+    - BKL
+    - DF
+    - INF
+    - MAL_OTH
+    - MEL
+    - NV
+    - SCCKA
+    - VASC
+
+model:
+  backbone: tf_efficientnet_b3
+  pretrained: true
+  metadata_hidden_dim: 128
+  dropout: 0.3
+
+training:
+  epochs: 20
+  batch_size: 16
+  num_workers: 4
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  loss: bce_with_logits
+  metric: macro_f1_at_0_5
+  mixed_precision: true
+
+validation:
+  folds: 5
+  split_method: stratified_multilabel
+  threshold: 0.5
+
+wandb:
+  log_model: true
+  log_artifacts: true
+  watch_model: false

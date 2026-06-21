@@ -1,0 +1,18 @@
+project:
+  name: isic-milk10k-aws
+  seed: 42
+
+s3:
+  bucket: isic-milk10k-aries-2026
+  raw_prefix: raw/downloads/
+  processed_prefix: processed/
+  models_prefix: models/
+  submissions_prefix: submissions/
+  logs_prefix: logs/
+
+local:
+  raw_dir: data/raw
+  interim_dir: data/interim
+  processed_dir: data/processed
+  manifests_dir: data/manifests
+  outputs_dir: outputs

@@ -1,0 +1,13 @@
+boto3
+pandas
+numpy
+scikit-learn
+pyyaml
+tqdm
+pillow
+opencv-python-headless
+albumentations
+timm
+torchmetrics
+matplotlib
+wandb
