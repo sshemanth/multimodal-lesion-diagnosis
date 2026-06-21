@@ -116,7 +116,13 @@ class Milk10kDataset(Dataset):
         metadata = torch.tensor(metadata, dtype=torch.float32)
 
         if all(c in row.index for c in self.class_names):
-            targets = row[self.class_names].fillna(0).values.astype(np.float32)
+            target_values = []
+            for class_name in self.class_names:
+                value = row[class_name]
+                if pd.isna(value):
+                    value = 0.0
+                target_values.append(float(value))
+            targets = np.asarray(target_values, dtype=np.float32)
         else:
             targets = np.zeros(len(self.class_names), dtype=np.float32)
 

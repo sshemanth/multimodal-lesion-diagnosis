@@ -80,7 +80,7 @@ def train_one_epoch(model, loader, criterion, optimizer, scaler, device, amp_ena
 
         optimizer.zero_grad(set_to_none=True)
 
-        with torch.cuda.amp.autocast(enabled=amp_enabled):
+        with torch.amp.autocast("cuda", enabled=amp_enabled):
             logits = model(
                 clinical_image=clinical,
                 dermoscopy_image=dermoscopy,
@@ -115,7 +115,7 @@ def validate(model, loader, criterion, device, amp_enabled, threshold):
         metadata = batch["metadata"].to(device, non_blocking=True)
         targets = batch["targets"].to(device, non_blocking=True)
 
-        with torch.cuda.amp.autocast(enabled=amp_enabled):
+        with torch.amp.autocast("cuda", enabled=amp_enabled):
             logits = model(
                 clinical_image=clinical,
                 dermoscopy_image=dermoscopy,
@@ -278,7 +278,7 @@ def main():
         T_max=max(epochs, 1),
     )
 
-    scaler = torch.cuda.amp.GradScaler(enabled=amp_enabled)
+    scaler = torch.amp.GradScaler("cuda", enabled=amp_enabled)
 
     ckpt_dir = Path(train_cfg["checkpointing"]["output_dir"]) / train_cfg["experiment"]["name"] / f"fold_{args.fold}"
     ensure_dir(ckpt_dir)

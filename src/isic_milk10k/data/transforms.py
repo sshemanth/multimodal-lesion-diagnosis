@@ -8,11 +8,15 @@ def get_train_transforms(image_size: int):
             A.Resize(image_size, image_size),
             A.HorizontalFlip(p=0.5),
             A.VerticalFlip(p=0.5),
-            A.ShiftScaleRotate(
-                shift_limit=0.05,
-                scale_limit=0.10,
-                rotate_limit=20,
-                border_mode=0,
+            A.Affine(
+                scale=(0.90, 1.10),
+                translate_percent={
+                    "x": (-0.05, 0.05),
+                    "y": (-0.05, 0.05),
+                },
+                rotate=(-20, 20),
+                shear=0,
+                fill=0,
                 p=0.5,
             ),
             A.RandomBrightnessContrast(
@@ -27,9 +31,10 @@ def get_train_transforms(image_size: int):
                 p=0.3,
             ),
             A.CoarseDropout(
-                max_holes=8,
-                max_height=24,
-                max_width=24,
+                num_holes_range=(1, 8),
+                hole_height_range=(0.02, 0.08),
+                hole_width_range=(0.02, 0.08),
+                fill=0,
                 p=0.25,
             ),
             A.Normalize(
