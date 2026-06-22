@@ -33,3 +33,18 @@ wandb_artifacts/
 *.pem
 *.key
 aws_credentials*
+
+# Local datasets / outputs
+data/
+outputs/
+wandb/
+
+# Docker build assets with large copied model files
+docker_isic/assets/checkpoints/
+docker_isic/assets/**/*.pt
+docker_isic/assets/**/*.pth
+docker_isic/assets/**/*.ckpt
+
+# Python/cache
+__pycache__/
+*.pyc
