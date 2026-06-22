@@ -48,3 +48,13 @@ docker_isic/assets/**/*.ckpt
 # Python/cache
 __pycache__/
 *.pyc
+
+# Docker local build artifacts
+docker_isic/assets/
+docker_isic/src/
+docker_isic/*.bak*
+
+# Docker local build artifacts
+docker_isic/assets/
+docker_isic/src/
+docker_isic/*.bak*
