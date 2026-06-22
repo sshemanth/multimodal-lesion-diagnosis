@@ -57,3 +57,10 @@ wandb:
   log_model: true
   log_artifacts: true
   watch_model: false
+
+early_stopping:
+  enabled: true
+  patience: 8
+  min_delta: 0.001
+  monitor: macro_f1
+  mode: max

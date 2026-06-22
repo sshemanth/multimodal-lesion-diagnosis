@@ -7,6 +7,7 @@ import boto3
 import numpy as np
 import pandas as pd
 import torch
+from isic_milk10k.training.losses import build_loss
 import wandb
 import yaml
 from torch.utils.data import DataLoader
@@ -334,6 +335,17 @@ def main():
     best_macro_f1 = -1.0
     history = []
 
+    
+    early_cfg = train_cfg.get("early_stopping", {})
+    early_enabled = bool(early_cfg.get("enabled", False))
+    early_patience = int(early_cfg.get("patience", 8))
+    early_min_delta = float(early_cfg.get("min_delta", 0.0))
+    early_monitor = str(early_cfg.get("monitor", "macro_f1"))
+    early_mode = str(early_cfg.get("mode", "max"))
+
+    epochs_without_improvement = 0
+    best_monitor_value = -float("inf") if early_mode == "max" else float("inf")
+
     for epoch in range(1, epochs + 1):
         train_loss = train_one_epoch(
             model=model,
@@ -372,6 +384,52 @@ def main():
 
         print("\nEpoch", epoch)
         print(json.dumps(epoch_record, indent=2))
+
+
+        metric_source = None
+
+        for metric_name in ["metrics", "epoch_metrics", "val_metrics", "log_metrics", "log_row", "row", "record"]:
+            obj = locals().get(metric_name)
+            if isinstance(obj, dict) and ("macro_f1" in obj):
+                metric_source = obj
+                break
+
+        if metric_source is None:
+            for obj in locals().values():
+                if isinstance(obj, dict) and ("macro_f1" in obj):
+                    metric_source = obj
+                    break
+
+        if metric_source is None:
+            raise RuntimeError("Early stopping could not find metrics dict containing macro_f1.")
+
+        current_monitor_value = float(metric_source.get(early_monitor, metric_source["macro_f1"]))
+
+        if early_mode == "max":
+            improved_for_early_stop = current_monitor_value > best_monitor_value + early_min_delta
+        else:
+            improved_for_early_stop = current_monitor_value < best_monitor_value - early_min_delta
+
+        if improved_for_early_stop:
+            best_monitor_value = current_monitor_value
+            epochs_without_improvement = 0
+        else:
+            epochs_without_improvement += 1
+
+        if early_enabled:
+            print(
+                f"Early stopping monitor={early_monitor} "
+                f"best={best_monitor_value:.6f} "
+                f"current={current_monitor_value:.6f} "
+                f"bad_epochs={epochs_without_improvement}/{early_patience}"
+            )
+
+            if epochs_without_improvement >= early_patience:
+                print(
+                    f"Early stopping triggered at epoch {epoch}. "
+                    f"Best {early_monitor}: {best_monitor_value:.6f}"
+                )
+                break
 
         if args.use_wandb:
             wandb.log(epoch_record, step=epoch)

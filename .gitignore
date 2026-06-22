@@ -58,3 +58,16 @@ docker_isic/*.bak*
 docker_isic/assets/
 docker_isic/src/
 docker_isic/*.bak*
+
+# local data / training artifacts
+data/
+outputs/
+wandb/
+*.pt
+*.pth
+*.ckpt
+
+# Docker local assets with large model weights
+docker_isic/assets/checkpoints/
+docker_isic/assets/*.pt
+docker_isic/assets/*.pth
