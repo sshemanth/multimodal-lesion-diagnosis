@@ -305,7 +305,7 @@ def main():
             entity=os.environ.get("WANDB_ENTITY"),
             name=f'{train_cfg["experiment"]["name"]}_fold{args.fold}',
             job_type="training",
-            tags=train_cfg["experiment"].get("tags", []),
+            tags=[str(tag) for tag in train_cfg["experiment"].get("tags", [])],
             config={
                 "paths": paths_cfg,
                 "train": train_cfg,

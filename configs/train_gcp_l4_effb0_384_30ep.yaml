@@ -1,0 +1,58 @@
+experiment:
+  name: gcp_l4_effb0_384_30ep_dual_image_metadata
+  project: isic-milk10k-aws
+  tags:
+    - gcp
+    - l4
+    - efficientnet-b0
+    - dual-image
+    - metadata
+    - "384"
+    - 30epochs
+    - five-fold
+
+data:
+  image_size: 384
+  num_classes: 11
+  class_names:
+    - AKIEC
+    - BCC
+    - BEN_OTH
+    - BKL
+    - DF
+    - INF
+    - MAL_OTH
+    - MEL
+    - NV
+    - SCCKA
+    - VASC
+
+model:
+  backbone: tf_efficientnet_b0
+  pretrained: true
+  metadata_hidden_dim: 128
+  dropout: 0.3
+
+training:
+  epochs: 30
+  batch_size: 24
+  num_workers: 8
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  loss: bce_with_logits
+  use_pos_weight: true
+  max_pos_weight: 20.0
+  mixed_precision: true
+
+validation:
+  threshold: 0.5
+
+checkpointing:
+  output_dir: outputs/checkpoints
+  save_best: true
+  save_last: true
+
+wandb:
+  log_model: true
+  log_artifacts: true
+  watch_model: false
