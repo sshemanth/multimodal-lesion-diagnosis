@@ -1,50 +1,75 @@
 # Python
 __pycache__/
 *.py[cod]
-*.egg-info/
+*.pyo
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.ipynb_checkpoints/
 
 # Virtual environments
 .venv/
 venv/
+env/
 .env
 .env.*
 
-# Jupyter
-.ipynb_checkpoints/
-
-# Logs and W&B
-wandb/
-outputs/logs/
+# Logs
 *.log
 *.nohup.log
 *.pid
+logs/
 
-# Model checkpoints
-outputs/checkpoints/
+# W&B
+wandb/
+wandb_artifacts/
+
+# Data folders
+data/raw/*
+data/interim/*
+data/processed/*
+data/manifests/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+!data/manifests/.gitkeep
+
+# Local GCP dataset
+data/gcp_dataset/
+data/**/*.jpg
+data/**/*.jpeg
+data/**/*.png
+data/**/*.tif
+data/**/*.tiff
+
+# External data
+isic_external/
+external_data/
+archive_rare/
+isic2019/
+isic2020/
+pad_ufes20/
+
+# Outputs and model artifacts
+outputs/
 *.pt
 *.pth
 *.ckpt
-*.onnx
+*.safetensors
 
-# Generated predictions
-outputs/submissions/
-outputs/oof_*/
-outputs/oof_ensembles/
-
-# Data
-data/gcp_dataset/images/
-data/gcp_dataset/imagesTr/
-data/gcp_dataset/imagesTs/
-isic_external/
+# Archives
 *.zip
 *.tar
 *.tar.gz
-*.parquet
+*.tgz
+*.7z
 
-# OS / IDE
+# Docker local build artifacts
+docker_isic/assets/
+docker_isic/src/
+docker_isic/*.bak*
+
+# OS/editor
 .DS_Store
 .vscode/
 .idea/
