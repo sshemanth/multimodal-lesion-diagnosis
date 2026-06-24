@@ -3,6 +3,41 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 
+class MaskedBCEWithLogitsLoss(nn.Module):
+    """
+    BCEWithLogits loss with per-class masks.
+
+    mask == 1: include this label in loss
+    mask == 0: ignore this label in loss
+    """
+
+    def __init__(self, pos_weight=None):
+        super().__init__()
+        self.uses_target_masks = True
+        if pos_weight is not None:
+            self.register_buffer("pos_weight", pos_weight.float())
+        else:
+            self.pos_weight = None
+
+    def forward(self, logits, targets, masks=None):
+        targets = targets.float()
+
+        loss = F.binary_cross_entropy_with_logits(
+            logits,
+            targets,
+            pos_weight=self.pos_weight,
+            reduction="none",
+        )
+
+        if masks is None:
+            return loss.mean()
+
+        masks = masks.float()
+        loss = loss * masks
+        denom = masks.sum().clamp_min(1.0)
+        return loss.sum() / denom
+
+
 class AsymmetricLoss(nn.Module):
     """
     Asymmetric Loss for multi-label classification.
@@ -65,6 +100,9 @@ def build_loss(loss_name, pos_weight=None):
 
     if loss_name in {"bce", "bce_with_logits", "bcewithlogits"}:
         return nn.BCEWithLogitsLoss(pos_weight=pos_weight)
+
+    if loss_name in {"masked_bce", "masked_bce_with_logits", "masked_bcewithlogits"}:
+        return MaskedBCEWithLogitsLoss(pos_weight=pos_weight)
 
     if loss_name in {"asymmetric", "asymmetric_loss", "asl"}:
         return AsymmetricLoss(

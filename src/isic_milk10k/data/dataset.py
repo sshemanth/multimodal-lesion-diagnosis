@@ -128,10 +128,27 @@ class Milk10kDataset(Dataset):
 
         targets = torch.tensor(targets, dtype=torch.float32)
 
+        mask_values = []
+        for class_name in self.class_names:
+            mask_col = f"mask_{class_name}"
+            if mask_col in self.df.columns:
+                value = row.get(mask_col, 0.0)
+                if pd.isna(value):
+                    value = 0.0
+                mask_values.append(float(value))
+            else:
+                mask_values.append(1.0 if self.require_targets else 0.0)
+
+        target_masks = torch.tensor(
+            np.asarray(mask_values, dtype=np.float32),
+            dtype=torch.float32,
+        )
+
         return {
             "lesion": str(row["lesion"]),
             "clinical_image": clinical,
             "dermoscopy_image": dermoscopy,
             "metadata": metadata,
             "targets": targets,
+            "target_masks": target_masks,
         }

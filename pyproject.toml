@@ -1,0 +1,12 @@
+[project]
+name = "isic-milk10k-aws"
+version = "0.1.0"
+description = "MILK10k dual-image lesion diagnosis training and inference pipeline"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

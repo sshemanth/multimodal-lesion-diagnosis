@@ -78,6 +78,9 @@ def train_one_epoch(model, loader, criterion, optimizer, scaler, device, amp_ena
         dermoscopy = batch["dermoscopy_image"].to(device, non_blocking=True)
         metadata = batch["metadata"].to(device, non_blocking=True)
         targets = batch["targets"].to(device, non_blocking=True)
+        target_masks = batch.get("target_masks")
+        if target_masks is not None:
+            target_masks = target_masks.to(device, non_blocking=True)
 
         optimizer.zero_grad(set_to_none=True)
 
@@ -87,7 +90,10 @@ def train_one_epoch(model, loader, criterion, optimizer, scaler, device, amp_ena
                 dermoscopy_image=dermoscopy,
                 metadata=metadata,
             )
-            loss = criterion(logits, targets)
+            if target_masks is not None and getattr(criterion, "uses_target_masks", False):
+                loss = criterion(logits, targets, target_masks)
+            else:
+                loss = criterion(logits, targets)
 
         scaler.scale(loss).backward()
         scaler.step(optimizer)
@@ -121,6 +127,9 @@ def validate(model, loader, criterion, device, amp_enabled, threshold):
         dermoscopy = batch["dermoscopy_image"].to(device, non_blocking=True)
         metadata = batch["metadata"].to(device, non_blocking=True)
         targets = batch["targets"].to(device, non_blocking=True)
+        target_masks = batch.get("target_masks")
+        if target_masks is not None:
+            target_masks = target_masks.to(device, non_blocking=True)
 
         with torch.amp.autocast("cuda", enabled=amp_enabled):
             logits = model(
@@ -128,7 +137,10 @@ def validate(model, loader, criterion, device, amp_enabled, threshold):
                 dermoscopy_image=dermoscopy,
                 metadata=metadata,
             )
-            loss = criterion(logits, targets)
+            if target_masks is not None and getattr(criterion, "uses_target_masks", False):
+                loss = criterion(logits, targets, target_masks)
+            else:
+                loss = criterion(logits, targets)
 
         losses.append(float(loss.detach().cpu().item()))
         all_logits.append(logits.detach().cpu())
@@ -183,6 +195,7 @@ def main():
     parser.add_argument("--pretrained", action="store_true")
     parser.add_argument("--no-pretrained", action="store_true")
     parser.add_argument("--use-wandb", action="store_true")
+    parser.add_argument("--init-checkpoint", default=None)
     parser.add_argument("--upload-s3", action="store_true")
     args = parser.parse_args()
 
@@ -278,6 +291,30 @@ def main():
         train_cfg["training"]["loss"],
         pos_weight=pos_weight,
     )
+
+
+    if args.init_checkpoint:
+        print(f"Loading init checkpoint: {args.init_checkpoint}")
+        checkpoint = torch.load(args.init_checkpoint, map_location="cpu")
+        if isinstance(checkpoint, dict):
+            state = (
+                checkpoint.get("model_state_dict")
+                or checkpoint.get("state_dict")
+                or checkpoint.get("model")
+                or checkpoint
+            )
+        else:
+            state = checkpoint
+
+        if isinstance(state, dict) and any(str(k).startswith("module.") for k in state.keys()):
+            state = {str(k).replace("module.", "", 1): v for k, v in state.items()}
+
+        missing, unexpected = model.load_state_dict(state, strict=False)
+        print(f"Loaded init checkpoint. Missing keys: {len(missing)} Unexpected keys: {len(unexpected)}")
+        if missing:
+            print("First missing keys:", missing[:20])
+        if unexpected:
+            print("First unexpected keys:", unexpected[:20])
 
     optimizer = torch.optim.AdamW(
         model.parameters(),

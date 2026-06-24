@@ -1,0 +1,62 @@
+experiment:
+  name: gcp_l4_swin_base_384_external_masked_pretrain
+  project: isic-milk10k-aws
+  tags:
+    - gcp
+    - l4
+    - swin-base
+    - external-data
+    - masked-bce
+    - isic2019
+    - archive-rare
+    - dual-image
+    - metadata
+    - "384"
+
+data:
+  image_size: 384
+  num_classes: 11
+  class_names:
+    - AKIEC
+    - BCC
+    - BEN_OTH
+    - BKL
+    - DF
+    - INF
+    - MAL_OTH
+    - MEL
+    - NV
+    - SCCKA
+    - VASC
+
+model:
+  backbone: swin_base_patch4_window12_384
+  pretrained: true
+  metadata_hidden_dim: 256
+  dropout: 0.45
+
+training:
+  epochs: 8
+  batch_size: 2
+  num_workers: 8
+  learning_rate: 0.00001
+  weight_decay: 0.0001
+  loss: masked_bce_with_logits
+  use_pos_weight: false
+  mixed_precision: true
+
+validation:
+  threshold: 0.5
+
+checkpointing:
+  output_dir: outputs/checkpoints
+  save_best: true
+  save_last: true
+
+wandb:
+  log_model: true
+  log_artifacts: true
+  watch_model: false
+
+early_stopping:
+  enabled: false
