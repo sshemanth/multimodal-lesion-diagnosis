@@ -55,6 +55,10 @@ To stabilize and improve predictions on low-frequency classes (such as `BEN_OTH`
 | **ConvNeXt-Base + EfficientNet-B0 Ensemble** | **No** | **0.504** | **0.515 (Best)** |
 | Swin-Base / External Pretrained Ensembles | Yes | *Higher* | *Lower (Overfit)* |
 
+### 🛑 Limitations & Disclaimers
+* **Imbalance Sensitivity** Extreme low-frequency categories like MAL_OTH remain inherently challenging across all evaluated architectures.-
+* **Scope** This system was developed purely for research engineering validation and challenge benchmarking; it is not intended, certified, or safe for real-world clinical diagnosis or live healthcare deployment.
+
 ---
 
 ## 📁 Repository Structure
@@ -69,7 +73,3 @@ To stabilize and improve predictions on low-frequency classes (such as `BEN_OTH`
 │   └── training/        # Training loops, optimization steps, and custom loss functions
 ├── outputs/             # Generated artifacts (OOF predictions, submission CSVs, manifests)
 └── docs/                # Research notes, experiment logs, and reproducibility guides
-
-🛑 Limitations & Disclaimers
--Imbalance Sensitivity: Extreme low-frequency categories like MAL_OTH remain inherently challenging across all evaluated architectures.-
--Scope: This system was developed purely for research engineering validation and challenge benchmarking; it is not intended, certified, or safe for real-world clinical diagnosis or live healthcare deployment.
