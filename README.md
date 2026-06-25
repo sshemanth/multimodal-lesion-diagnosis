@@ -70,51 +70,6 @@ To stabilize and improve predictions on low-frequency classes (such as `BEN_OTH`
 ├── outputs/             # Generated artifacts (OOF predictions, submission CSVs, manifests)
 └── docs/                # Research notes, experiment logs, and reproducibility guides
 
-🚀 Quick Start Guide
-1. Training a Model Fold
-To train a single fold (e.g., Fold 0) using a GCP L4 GPU setup with rare-class oversampling:
-
-Bash
-PYTHONPATH=src python scripts/04_train_fold.py \
-  --paths configs/paths.yaml \
-  --train-config configs/train_gcp_l4_convnext_base_384_35ep_bce_rareos.yaml \
-  --manifest outputs/manifests/train_features_manifest_rare_os_fold0.csv \
-  --schema data/gcp_dataset/manifests/metadata_schema.json \
-  --data-root data/gcp_dataset \
-  --fold 0 \
-  --pretrained \
-  --use-wandb
-  
-2. Generating Test Predictions
-To generate test submissions across an entire 5-fold checkpoint directory using Test-Time Augmentation (TTA):
-
-Bash
-PYTHONPATH=src python scripts/24_predict_test_from_folds.py \
-  --train-config configs/train_gcp_l4_convnext_base_384_35ep_bce_rareos.yaml \
-  --manifest data/gcp_dataset/manifests/test_features_manifest.csv \
-  --schema data/gcp_dataset/manifests/metadata_schema.json \
-  --data-root data/gcp_dataset \
-  --checkpoint-dir outputs/checkpoints/gcp_l4_convnext_base_384_35ep_bce_rareos \
-  --output outputs/submissions/submission_convnext_base_384_35ep_bce_rareos_5fold_tta4.csv \
-  --batch-size 4 \
-  --tta 4
-  
-3. Containerized Deployment
-Build and test the official inference container environment:
-
-Bash
-# Build the Docker image
-docker build -f docker_isic/Dockerfile -t isic-milk10k:final-0515 docker_isic
-
-# Run an environment sanity check
-docker run --rm --entrypoint python isic-milk10k:final-0515 - <<'PY'
-import torch
-import timm
-print("PyTorch Version:", torch.__version__)
-print("CUDA Available:", torch.cuda.is_available())
-PY
-
 🛑 Limitations & Disclaimers
-Imbalance Sensitivity: Extreme low-frequency categories like MAL_OTH remain challenging across architectures.
-
-Scope: Developed purely for research engineering validation and challenge benchmarking; not intended or certified for clinical diagnosis or live deployment.
+-Imbalance Sensitivity: Extreme low-frequency categories like MAL_OTH remain inherently challenging across all evaluated architectures.-
+-Scope: This system was developed purely for research engineering validation and challenge benchmarking; it is not intended, certified, or safe for real-world clinical diagnosis or live healthcare deployment.
