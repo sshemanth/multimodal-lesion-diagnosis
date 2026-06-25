@@ -73,3 +73,48 @@ docker_isic/*.bak*
 .DS_Store
 .vscode/
 .idea/
+
+# Python / environment
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+
+# W&B / logs
+wandb/
+outputs/logs/
+*.log
+*.nohup.log
+*.pid
+
+# Large data
+data/gcp_dataset/images/
+data/raw/
+data/external/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+
+# Model checkpoints / weights
+outputs/checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# External ISIC storage
+/mnt/data_storage/
+isic_external/
+
+# Keep small reproducibility outputs
+!outputs/
+!outputs/submissions/
+!outputs/submissions/*.csv
+!outputs/oof_ensembles/
+!outputs/oof_ensembles/*.csv
+!outputs/manifests/
+!outputs/manifests/*.csv
