@@ -1,0 +1,6 @@
+file,approach,uses_external,local_oof,official_score,status
+submission_effb0_384_30ep_5fold_tta4_lesion_id.csv,EfficientNet-B0 5-fold,No,,0.464,known
+submission_convnext_base_384_35ep_bce_rareos_5fold_tta4_lesion_id.csv,ConvNeXt-Base rare-OS 5-fold,No,,0.500,known
+submission_ensemble_swin43_conv24_b033.csv,B0+ConvNeXt+Swin 3-model,No,0.576163,0.494_or_fill_exact,submitted
+CURRENT_BEST_4model_oof608722_thrscaled_no_mal.csv,External 4-model threshold-scaled,Yes,0.608722,0.505_or_0.494_fill_exact,failed
+submission_ensemble_4model_ext47_swin06_conv19_b028.csv,External 4-model unscaled,Yes,0.603375,fill_if_submitted,failed_or_unknown
