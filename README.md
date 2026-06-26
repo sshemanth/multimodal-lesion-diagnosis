@@ -1,8 +1,6 @@
 # 🔬 Rare-Class-Aware Multimodal Skin Lesion Diagnosis (MILK10k / ISIC)
 
-An end-to-end deep learning pipeline for the **MILK10k / ISIC skin lesion diagnosis challenge**. The system performs multi-label classification across 11 distinct lesion categories by fusing dual-view imagery with patient and acquisition metadata.
-
-This repository serves as a research engineering blueprint for handling severe class imbalance, multi-modal feature fusion, model ensembling, and reproducible challenge deployment.
+An end-to-end deep learning pipeline for the **MILK10k / ISIC skin lesion diagnosis challenge**. The system performs multi-label classification across 11 distinct lesion categories by fusing dual-view imagery with patient and acquisition metadata. This repository serves as a research engineering blueprint for handling severe class imbalance, multi-modal feature fusion, model ensembling, and reproducible challenge deployment.
 
 <p align="left">
   <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
